@@ -1,0 +1,72 @@
+-- ================================
+--   CRIAÇÃO DO BANCO DE DADOS
+-- ================================
+CREATE DATABASE IF NOT EXISTS library_hub_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE library_hub_db;
+
+-- ================================
+--   TABELA DE USUÁRIOS
+-- ================================
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+--   TABELA DE LIVROS
+-- ================================
+CREATE TABLE IF NOT EXISTS books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    author VARCHAR(120) NOT NULL,
+    year INT NULL,
+    isbn VARCHAR(40) NULL,
+    total_copies INT NOT NULL DEFAULT 1,
+    available_copies INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+--   TABELA DE LEITORES
+-- ================================
+CREATE TABLE IF NOT EXISTS readers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(120) NULL,
+    phone VARCHAR(40) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ================================
+--   TABELA DE EMPRÉSTIMOS
+-- ================================
+CREATE TABLE IF NOT EXISTS loans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id INT NOT NULL,
+    reader_id INT NOT NULL,
+    loan_date DATE NOT NULL,
+    return_date DATE NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'EM_ABERTO',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_loans_books
+        FOREIGN KEY (book_id) REFERENCES books(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+
+    CONSTRAINT fk_loans_readers
+        FOREIGN KEY (reader_id) REFERENCES readers(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- ================================
+--   USUÁRIO ADMINISTRADOR PADRÃO
+-- ================================
+INSERT INTO users (name, email, password)
+VALUES ('Administrador', 'admin@biblioteca.com', '12345678')
+ON DUPLICATE KEY UPDATE email = email;
